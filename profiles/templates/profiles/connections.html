@@ -1,1 +1,16 @@
-{% extends "accounts/base.html" %}{% block title %}{{ kind }} · @{{ profile.username }}{% endblock %}{% block content %}<section class="content-page narrow"><a class="back-link" href="{% url 'profiles:detail' profile.username %}">← Profil</a><div class="page-title"><h1>{% if kind == 'followers' %}Abonnés{% else %}Abonnements{% endif %} de @{{ profile.username }}</h1></div><section class="form-card">{% for item in users %}<a class="user-row user-row-link" href="{% url 'profiles:detail' item.username %}"><span class="avatar-small">{{ item.username|first|upper }}</span><span class="user-details"><strong>{{ item.first_name|default:item.username }}</strong><small>@{{ item.username }}</small></span><span>Voir le profil →</span></a>{% empty %}<p class="muted">Aucun membre dans cette liste pour le moment.</p>{% endfor %}</section></section>{% endblock %}
+{% extends "accounts/base.html" %}
+{% block title %}{% if kind == 'followers' %}Abonnés{% else %}Abonnements{% endif %} · @{{ profile.username }}{% endblock %}
+{% block content %}
+<section class="np-card pc-narrow">
+  <div class="np-bar"><a href="{% url 'profiles:detail' profile.username %}" aria-label="Retour">‹</a><h1>{% if kind == 'followers' %}Abonnés{% else %}Abonnements{% endif %}</h1></div>
+  <div class="np-body">
+    {% for item in users %}
+    <a class="sr-row" href="{% url 'profiles:detail' item.username %}" style="text-decoration:none;color:inherit">
+      <span class="sr-avatar">{% if item.avatar %}<img src="{{ item.avatar.url }}" alt="">{% else %}{{ item.username|first|upper }}{% endif %}</span>
+      <div class="sr-info"><div class="sr-name">{{ item.first_name|default:item.username }}</div><div class="sr-sub">@{{ item.username }}</div></div>
+      <span class="sr-follow">Voir</span>
+    </a>
+    {% empty %}<p class="muted">Aucun membre dans cette liste pour le moment.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

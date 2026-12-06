@@ -1,0 +1,21 @@
+{% now "Y-m-d" as today %}
+<section class="ms-list">
+  <h1>Messages</h1>
+  <div class="ms-search"><input id="ms-filter" aria-label="Rechercher une conversation" placeholder="Rechercher une conversation" autocomplete="off"></div>
+  {% for c in conversations %}
+    {% for person in c.participants.all %}{% if person != request.user %}
+    {% with last=c.messages.last %}
+    <a class="ms-item{% if current and current.pk == c.pk %} active{% endif %}" href="{% url 'messaging:conversation' c.pk %}" data-name="{{ person.first_name }} {{ person.username }}">
+      <span class="ms-avatar">{% if person.avatar %}<img src="{{ person.avatar.url }}" alt="">{% else %}{{ person.username|first|upper }}{% endif %}</span>
+      <span class="ms-text"><strong>{{ person.first_name|default:person.username }}</strong><span>{{ last.text|default:"Démarrer la conversation"|truncatechars:40 }}</span></span>
+      {% if last %}<span class="ms-time">{% if last.created_at|date:"Y-m-d" == today %}{{ last.created_at|date:"H:i" }}{% else %}{{ last.created_at|date:"d/m" }}{% endif %}</span>{% endif %}
+    </a>
+    {% endwith %}
+    {% endif %}{% endfor %}
+  {% empty %}
+  <p class="muted">Pas encore de conversation. Ouvrez le profil d’un membre et choisissez « Message ».</p>
+  {% endfor %}
+</section>
+<script>
+document.getElementById('ms-filter')?.addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.ms-item').forEach(a=>{a.hidden=q&&!a.dataset.name.toLowerCase().includes(q)})})
+</script>

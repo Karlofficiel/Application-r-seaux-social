@@ -1,1 +1,70 @@
-{% extends "accounts/base.html" %}{% block title %}{% if editing %}Modifier la publication{% else %}Nouvelle publication{% endif %} · Vociala{% endblock %}{% block content %}<section class="content-page"><a class="back-link" href="/">← Retour au fil</a><div class="page-title"><span class="eyebrow">PARTAGEZ UN MOMENT</span><h1>{% if editing %}Modifier la publication{% else %}Nouvelle publication{% endif %}</h1><p>Racontez à votre communauté ce qui vous inspire.</p></div><form method="post" enctype="multipart/form-data" class="form-card">{% csrf_token %}{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}<div class="author-line"><span class="avatar-small">{{ request.user.username|first|upper }}</span><div><strong>{{ request.user.first_name|default:request.user.username }}</strong><small>@{{ request.user.username }}</small></div></div><div class="field"><label for="id_text">Votre message</label>{{ form.text }}{% for e in form.text.errors %}<small class="error">{{ e }}</small>{% endfor %}</div><div class="field"><label for="id_images">Ajouter des images</label><input id="id_images" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple><small class="field-hint">Jusqu’à 8 images. JPEG, PNG ou WebP, 10 Mo maximum chacune.</small><div id="image-preview" class="preview-grid"></div></div><div class="two-fields"><div class="field"><label for="id_audience">Audience</label>{{ form.audience }}</div><div class="field"><label for="id_location">Lieu (facultatif)</label>{{ form.location }}</div></div><div class="form-foot"><span class="field-hint">Les personnes mentionnées et hashtags sont détectés dans le texte.</span><button class="button button-primary" type="submit">{% if editing %}Enregistrer les modifications{% else %}Publier{% endif %} <span>→</span></button></div></form></section><script>document.getElementById('id_images')?.addEventListener('change',e=>{const box=document.getElementById('image-preview');box.innerHTML='';[...e.target.files].slice(0,8).forEach(file=>{const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt=file.name;box.append(img)})})</script>{% endblock %}
+{% extends "accounts/base.html" %}
+{% block title %}{% if editing %}Modifier la publication{% else %}Nouvelle publication{% endif %} · Vociala{% endblock %}
+{% block content %}
+<section class="np-card">
+  <div class="np-bar">
+    <a href="/" aria-label="Retour">‹</a>
+    <h1>{% if editing %}Modifier la publication{% else %}Nouvelle publication{% endif %}</h1>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="np-body">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+    <div class="np-author">
+      {% if request.user.avatar %}<img src="{{ request.user.avatar.url }}" alt="">{% else %}<span class="np-initial">{{ request.user.username|first|upper }}</span>{% endif %}
+      <div><div class="np-name">{{ request.user.first_name|default:request.user.username }}</div><div class="np-handle">@{{ request.user.username }}</div></div>
+    </div>
+
+    <div>
+      <label class="sr-only" for="id_text">Texte de la publication</label>
+      {{ form.text }}
+      {% for e in form.text.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    </div>
+
+    <div id="image-preview" class="np-previews"></div>
+    <input id="id_images" class="sr-only" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple>
+
+    <button type="button" class="np-row" id="np-add-image">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l6-5 4 3 3-3 4 4"/></svg>
+      <span>Ajouter une image</span>›
+    </button>
+    <small class="field-hint" style="margin-top:-6px">Jusqu’à 8 images. JPEG, PNG ou WebP, 10 Mo maximum chacune.</small>
+
+    <button type="button" class="np-row" id="np-add-tag"><span class="np-hash">#</span><span>Ajouter des hashtags</span>›</button>
+
+    <div class="np-row np-static">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6M18 14c2 1 3 3 3 6"/></svg>
+      <label for="id_audience">Audience</label>
+      {{ form.audience }}
+    </div>
+
+    <div class="np-row np-static">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <label for="id_location">Lieu</label>
+      {{ form.location }}
+    </div>
+
+    <button class="np-submit" type="submit">{% if editing %}Enregistrer les modifications{% else %}Publier{% endif %}</button>
+  </form>
+</section>
+
+<script>
+(function(){
+  const input=document.getElementById('id_images'),box=document.getElementById('image-preview'),text=document.getElementById('id_text');
+  document.getElementById('np-add-image').addEventListener('click',()=>input.click());
+  document.getElementById('np-add-tag').addEventListener('click',()=>{const v=text.value;text.value=v+(v&&!/\s$/.test(v)?' ':'')+'#';text.focus();text.setSelectionRange(text.value.length,text.value.length)});
+  function render(){
+    box.innerHTML='';
+    [...input.files].slice(0,8).forEach((file,i)=>{
+      const wrap=document.createElement('div');wrap.className='np-preview';
+      const img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt=file.name;
+      const rm=document.createElement('button');rm.type='button';rm.setAttribute('aria-label','Retirer l’image');rm.textContent='×';
+      rm.addEventListener('click',()=>{const dt=new DataTransfer();[...input.files].forEach((f,j)=>{if(j!==i)dt.items.add(f)});input.files=dt.files;render()});
+      wrap.append(img,rm);box.append(wrap);
+    });
+  }
+  input.addEventListener('change',render);
+})();
+</script>
+{% endblock %}

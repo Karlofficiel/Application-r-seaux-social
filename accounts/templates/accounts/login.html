@@ -1,1 +1,28 @@
-{% extends "accounts/base.html" %}{% block title %}Bienvenue · Vociala{% endblock %}{% block content %}<section class="auth-card"><div class="welcome-tag">RAVI DE VOUS REVOIR</div><h1>Bienvenue</h1><p class="intro">Connectez-vous pour retrouver votre communauté.</p><form method="post" class="form-stack">{% csrf_token %}{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}<div class="field"><label for="id_username">{{ form.username.label }}</label><div class="input-wrap"><span class="input-icon">✉</span>{{ form.username }}</div>{% for e in form.username.errors %}<small class="error">{{ e }}</small>{% endfor %}</div><div class="field"><label for="id_password">Mot de passe</label><div class="input-wrap"><span class="input-icon">⌑</span>{{ form.password }}<button class="reveal" type="button" data-toggle-password="id_password" aria-label="Afficher le mot de passe">◉</button></div>{% for e in form.password.errors %}<small class="error">{{ e }}</small>{% endfor %}</div><div class="form-meta"><label class="checkline"><input type="checkbox" name="remember" value="1" {% if request.POST.remember %}checked{% endif %}><span>Se souvenir de moi</span></label><a href="{% url 'accounts:password_reset' %}">Mot de passe oublié ?</a></div><button class="button button-primary" type="submit">Se connecter <span aria-hidden="true">→</span></button></form><div class="separator"><span>ou</span></div><p class="switch-auth">Nouveau sur Vociala ? <a href="{% url 'accounts:signup' %}">Créer un compte</a></p></section>{% endblock %}
+{% extends "accounts/base.html" %}{% block topbar %}{% endblock %}{% block footer %}{% endblock %}
+{% block title %}Bienvenue · Vociala{% endblock %}
+{% block content %}
+<section class="auth-card auth-mock">
+  {% include "accounts/_auth_brand.html" %}
+  <h1>Bienvenue</h1>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field">
+      <label for="id_username">{{ form.username.label }}</label>
+      <div class="input-wrap">{{ form.username }}</div>
+      {% for e in form.username.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    </div>
+    <div class="field">
+      <label for="id_password">Mot de passe</label>
+      <div class="input-wrap">{{ form.password }}</div>
+      {% for e in form.password.errors %}<small class="error">{{ e }}</small>{% endfor %}
+    </div>
+    <div class="form-meta">
+      <label class="checkline"><input type="checkbox" name="remember" value="1" {% if request.POST.remember %}checked{% endif %}><span>Se souvenir de moi</span></label>
+      <a href="{% url 'accounts:password_reset' %}">Mot de passe oublié ?</a>
+    </div>
+    <button class="button button-primary" type="submit">Se connecter</button>
+  </form>
+  <p class="switch-auth"><a href="{% url 'accounts:signup' %}">Créer un compte</a></p>
+</section>
+{% endblock %}

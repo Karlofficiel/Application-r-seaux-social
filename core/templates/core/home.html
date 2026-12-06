@@ -1,1 +1,33 @@
-{% extends "accounts/base.html" %}{% block title %}Accueil · Vociala{% endblock %}{% block content %}<div class="app-layout"><aside class="side-rail"><a href="/" class="rail-link active">⌂ Accueil</a><a href="{% url 'search:advanced' %}" class="rail-link">⌕ Rechercher</a><a href="{% if request.user.is_authenticated %}{% url 'posts:create' %}{% else %}{% url 'accounts:signup' %}{% endif %}" class="rail-link">＋ Publier</a><a href="{% if request.user.is_authenticated %}{% url 'stories:create' %}{% else %}{% url 'accounts:signup' %}{% endif %}" class="rail-link">◉ Story</a><a href="{% if request.user.is_authenticated %}{% url 'messaging:inbox' %}{% else %}{% url 'accounts:signup' %}{% endif %}" class="rail-link">▢ Messages</a><a href="{% if request.user.is_authenticated %}{% url 'notifications:inbox' %}{% else %}{% url 'accounts:signup' %}{% endif %}" class="rail-link">♧ Notifications{% if unread_count %}<b class="badge-count">{{ unread_count }}</b>{% endif %}</a>{% if request.user.is_authenticated %}<a href="{% url 'profiles:detail' request.user.username %}" class="rail-link">◉ Profil</a>{% else %}<a href="{% url 'accounts:signup' %}" class="rail-link">◉ Créer mon profil</a>{% endif %}{% if request.user.is_superuser %}<a href="{% url 'dashboard_admin:index' %}" class="rail-link">⚙ Gestion</a>{% endif %}</aside><section class="feed-column"><header class="feed-heading"><div><span class="eyebrow">VOTRE COMMUNAUTÉ</span><h1>Accueil</h1></div><a class="icon-button" href="{% if request.user.is_authenticated %}{% url 'notifications:inbox' %}{% else %}{% url 'accounts:signup' %}{% endif %}" aria-label="Notifications">♧{% if unread_count %}<i></i>{% endif %}</a></header><section class="stories-strip"><div class="section-line"><h2>Stories</h2><a href="{% url 'stories:create' %}">＋ Ajouter</a></div><div class="stories-row"><a class="story-chip add-story" href="{% if request.user.is_authenticated %}{% url 'stories:create' %}{% else %}{% url 'accounts:signup' %}{% endif %}"><span>＋</span><small>Votre story</small></a>{% for story in stories %}<a class="story-chip" href="{% url 'stories:view' story.pk %}"><span class="story-ring">{% if story.author.avatar %}<img src="{{ story.author.avatar.url }}" alt="">{% else %}{{ story.author.username|first|upper }}{% endif %}</span><small>@{{ story.author.username }}</small></a>{% empty %}<p class="muted">Les stories publiques apparaîtront ici dès que les membres en partageront.</p>{% endfor %}</div></section><div class="composer-shortcut"><div class="avatar-small">{% if request.user.is_authenticated %}{{ request.user.username|first|upper }}{% else %}V{% endif %}</div><a href="{% if request.user.is_authenticated %}{% url 'posts:create' %}{% else %}{% url 'accounts:signup' %}{% endif %}">{% if request.user.is_authenticated %}Quoi de neuf, {{ request.user.username }} ?{% else %}Inscris-toi pour partager ton premier moment{% endif %}</a><a class="plus-button" href="{% if request.user.is_authenticated %}{% url 'posts:create' %}{% else %}{% url 'accounts:signup' %}{% endif %}">＋</a></div><div id="feed-list">{% include "posts/_feed_items.html" %}</div></section><aside class="right-rail">{% if request.user.is_authenticated %}<section class="side-card"><span class="eyebrow">BIENVENUE</span><h3>Bonjour {{ request.user.first_name|default:request.user.username }} 👋</h3><p>Partagez vos découvertes avec la communauté Vociala.</p><a href="{% url 'profiles:edit' %}">Compléter mon profil →</a></section><section class="side-card"><h3>Votre compte</h3><a href="{% url 'profiles:requests' %}">Demandes d’abonnement</a><a href="{% url 'profiles:saved' %}">Publications enregistrées</a><a href="{% url 'profiles:password' %}">Sécurité et mot de passe</a></section>{% else %}<section class="side-card guest-welcome"><span class="eyebrow">DÉCOUVREZ VOCIALA</span><h3>Le fil est ouvert à tous 👋</h3><p>Parcourez les publications publiques. Créez un compte pour aimer, commenter, suivre des membres et partager vos moments.</p><a class="button button-primary" href="{% url 'accounts:signup' %}">Rejoindre Vociala</a><a href="{% url 'accounts:login' %}">J’ai déjà un compte</a></section>{% endif %}</aside></div><script>const feed=document.getElementById("feed-list");const observer=new IntersectionObserver(async entries=>{for(const entry of entries){if(!entry.isIntersecting)return;const sentinel=entry.target,url=sentinel.dataset.next;if(!url)return;observer.unobserve(sentinel);sentinel.classList.add("loading");try{const response=await fetch(url,{headers:{"X-Requested-With":"XMLHttpRequest"}});if(!response.ok)throw Error();const fragment=document.createElement("div");fragment.innerHTML=await response.text();sentinel.remove();[...fragment.children].forEach(node=>feed.append(node));const next=feed.querySelector(".feed-sentinel");if(next)observer.observe(next)}catch{sentinel.classList.remove("loading")}}},{rootMargin:"300px"});const first=feed?.querySelector(".feed-sentinel");if(first)observer.observe(first)</script>{% endblock %}
+{% extends "accounts/base.html" %}
+{% block title %}Accueil · Vociala{% endblock %}
+{% block content %}
+<div class="home-col">
+
+  <section class="home-card stories-card">
+    <div class="home-card-head">
+      <h2>Stories</h2>
+      {% if stories %}<a href="{% url 'stories:view' stories.0.pk %}">Voir tout ›</a>{% endif %}
+    </div>
+    <div class="stories-list">
+      <a class="story-item" href="{% if request.user.is_authenticated %}{% url 'stories:create' %}{% else %}{% url 'accounts:signup' %}{% endif %}">
+        <span class="story-add">+</span>Votre story
+      </a>
+      {% for story in stories %}
+      <a class="story-item" href="{% url 'stories:view' story.pk %}">
+        {% if story.author.avatar %}<img class="story-avatar" src="{{ story.author.avatar.url }}" alt="">{% else %}<span class="story-avatar story-initial">{{ story.author.username|first|upper }}</span>{% endif %}
+        {{ story.author.first_name|default:story.author.username }}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div id="feed-list">{% include "posts/_feed_items.html" %}</div>
+
+</div>
+
+<script>
+const feed=document.getElementById("feed-list");
+const observer=new IntersectionObserver(async entries=>{for(const entry of entries){if(!entry.isIntersecting)return;const sentinel=entry.target,url=sentinel.dataset.next;if(!url)return;observer.unobserve(sentinel);sentinel.classList.add("loading");try{const response=await fetch(url,{headers:{"X-Requested-With":"XMLHttpRequest"}});if(!response.ok)throw Error();const fragment=document.createElement("div");fragment.innerHTML=await response.text();sentinel.remove();[...fragment.children].forEach(node=>feed.append(node));const next=feed.querySelector(".feed-sentinel");if(next)observer.observe(next)}catch{sentinel.classList.remove("loading")}}},{rootMargin:"300px"});
+const first=feed?.querySelector(".feed-sentinel");if(first)observer.observe(first)
+</script>
+{% endblock %}

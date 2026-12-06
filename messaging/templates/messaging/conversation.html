@@ -1,1 +1,52 @@
-{% extends "accounts/base.html" %}{% block title %}Conversation avec @{{ other.username }} · Vociala{% endblock %}{% block content %}<section class="content-page narrow"><a class="back-link" href="{% url 'messaging:inbox' %}">← Tous les messages</a><header class="conversation-head"><span class="avatar-small">{{ other.username|first|upper }}</span><div><strong>{{ other.first_name|default:other.username }}</strong><small>@{{ other.username }}</small></div><span class="live-dot">● sécurisé</span></header><div id="message-list" class="message-list" data-conversation="{{ conversation.pk }}">{% for message in messages_list %}<article class="message-bubble {% if message.sender_id == request.user.pk %}mine{% endif %}" data-id="{{ message.pk }}"><strong>{% if message.sender_id == request.user.pk %}Vous{% else %}@{{ message.sender.username }}{% endif %}</strong>{% if message.text %}<p>{{ message.text|linebreaksbr }}</p>{% endif %}{% if message.image %}<img src="{{ message.image.url }}" alt="Image envoyée">{% endif %}<small>{{ message.created_at|date:"H:i" }}{% if message.sender_id == request.user.pk and message.read_by.count %} · Lu{% endif %}</small></article>{% empty %}<p class="muted">Dites bonjour pour commencer.</p>{% endfor %}</div><div id="typing-indicator" class="typing-indicator" aria-live="polite"></div><form method="post" enctype="multipart/form-data" action="{% url 'messaging:send' conversation.pk %}" class="message-compose">{% csrf_token %}<label class="attach-button" title="Joindre une image">＋<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label><input name="text" placeholder="Écrire un message…" maxlength="5000" autocomplete="off"><button class="button button-primary" aria-label="Envoyer">➤</button></form></section><script>const list=document.getElementById('message-list');if(list){const scheme=location.protocol==='https:'?'wss':'ws';const socket=new WebSocket(`${scheme}://${location.host}/ws/conversations/${list.dataset.conversation}/`);socket.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='typing'){document.getElementById('typing-indicator').textContent='@'+m.sender+' écrit…';setTimeout(()=>document.getElementById('typing-indicator').textContent='',1800);return}if(document.querySelector(`[data-id="${m.id}"]`))return;const el=document.createElement('article');el.className='message-bubble';el.dataset.id=m.id;const title=document.createElement('strong');title.textContent='@'+m.sender;const body=document.createElement('p');body.textContent=m.text;el.append(title,body);list.append(el);list.scrollTop=list.scrollHeight};list.scrollTop=list.scrollHeight;const input=document.querySelector('.message-compose input[name=text]');let typingTimer;input?.addEventListener('input',()=>{if(socket.readyState===1)socket.send(JSON.stringify({type:'typing'}));clearTimeout(typingTimer);typingTimer=setTimeout(()=>{},500)})}</script>{% endblock %}
+{% extends "accounts/base.html" %}
+{% block title %}Conversation avec @{{ other.username }} · Vociala{% endblock %}
+{% block content %}
+<div class="ms-page">
+  {% include "messaging/_list.html" with current=conversation %}
+
+  <section class="ms-chat" aria-label="Conversation avec {{ other.first_name|default:other.username }}">
+    <header class="ms-head">
+      <a class="ms-back" href="{% url 'messaging:inbox' %}" aria-label="Tous les messages">‹</a>
+      <a class="ms-avatar big" href="{% url 'profiles:detail' other.username %}">{% if other.avatar %}<img src="{{ other.avatar.url }}" alt="">{% else %}{{ other.username|first|upper }}{% endif %}</a>
+      <h2>{{ other.first_name|default:other.username }}</h2>
+    </header>
+
+    <div id="message-list" class="message-list ms-messages" data-conversation="{{ conversation.pk }}" data-me="{{ request.user.username }}">
+      {% for message in messages_list %}
+      <article class="message-bubble{% if message.sender_id == request.user.pk %} mine{% endif %}" data-id="{{ message.pk }}">
+        {% if message.text %}<p>{{ message.text|linebreaksbr }}</p>{% endif %}
+        {% if message.image %}<img src="{{ message.image.url }}" alt="Image envoyée">{% endif %}
+        <small>{{ message.created_at|date:"H:i" }}{% if message.sender_id == request.user.pk and message.read_by.count %} · Lu{% endif %}</small>
+      </article>
+      {% empty %}<p class="muted" id="ms-first">Dites bonjour pour commencer.</p>{% endfor %}
+    </div>
+    <div id="typing-indicator" class="typing-indicator" aria-live="polite"></div>
+
+    <form method="post" enctype="multipart/form-data" action="{% url 'messaging:send' conversation.pk %}" class="ms-compose">
+      {% csrf_token %}
+      <label class="ms-attach" title="Joindre une image" aria-label="Joindre une image">＋<input class="sr-only" type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+      <input name="text" aria-label="Écrire un message" placeholder="Écrire un message..." maxlength="5000" autocomplete="off">
+      <button class="ms-send" type="submit">Envoyer</button>
+    </form>
+  </section>
+</div>
+
+<script>
+const list=document.getElementById('message-list');
+if(list){
+  const scheme=location.protocol==='https:'?'wss':'ws';
+  const socket=new WebSocket(`${scheme}://${location.host}/ws/conversations/${list.dataset.conversation}/`);
+  socket.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.type==='typing'){document.getElementById('typing-indicator').textContent='@'+m.sender+' écrit…';setTimeout(()=>document.getElementById('typing-indicator').textContent='',1800);return}
+    if(document.querySelector(`[data-id="${m.id}"]`))return;
+    document.getElementById('ms-first')?.remove();
+    const el=document.createElement('article');el.className='message-bubble'+(m.sender===list.dataset.me?' mine':'');el.dataset.id=m.id;
+    const body=document.createElement('p');body.textContent=m.text;el.append(body);list.append(el);list.scrollTop=list.scrollHeight
+  };
+  list.scrollTop=list.scrollHeight;
+  const input=document.querySelector('.ms-compose input[name=text]');let typingTimer;
+  input?.addEventListener('input',()=>{if(socket.readyState===1)socket.send(JSON.stringify({type:'typing'}));clearTimeout(typingTimer);typingTimer=setTimeout(()=>{},500)})
+}
+</script>
+{% endblock %}
