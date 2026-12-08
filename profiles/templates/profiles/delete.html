@@ -1,1 +1,13 @@
-{% extends "accounts/base.html" %}{% block title %}Supprimer mon compte · Vociala{% endblock %}{% block content %}<section class="auth-card status-card"><div class="status-icon status-icon-warn">!</div><h1>Supprimer votre compte ?</h1><p class="intro">Cette action supprime définitivement votre profil et vos données personnelles. Vos publications liées au compte seront supprimées.</p><form method="post">{% csrf_token %}<button class="button danger-button">Confirmer la suppression</button></form><a class="back-link" href="{% url 'profiles:edit' %}">Annuler</a></section>{% endblock %}
+{% extends "accounts/base.html" %}
+{% block title %}Supprimer mon compte · Vociala{% endblock %}
+{% block topbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="auth-card auth-mock auth-status">
+  {% include "accounts/_auth_brand.html" %}
+  <h1>Supprimer votre compte ?</h1>
+  <p class="intro">Cette action supprime définitivement votre profil et vos données personnelles. Vos publications liées au compte seront supprimées.</p>
+  <form method="post">{% csrf_token %}<button class="button danger-button" style="width:100%;height:56px;border-radius:28px;font-weight:700">Confirmer la suppression</button></form>
+  <p class="switch-auth"><a href="{% url 'profiles:edit' %}">Annuler</a></p>
+</section>
+{% endblock %}

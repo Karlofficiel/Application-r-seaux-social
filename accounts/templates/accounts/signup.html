@@ -1,1 +1,28 @@
-{% extends "accounts/base.html" %}{% block title %}Créer un compte · Vociala{% endblock %}{% block content %}<section class="auth-card signup-card"><div class="welcome-tag">REJOIGNEZ LA COMMUNAUTÉ</div><h1>Créer un compte</h1><p class="intro">Un profil, des rencontres, des idées à partager.</p><form method="post" class="form-stack" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% for field in form %}{% if field.name == "accept_terms" %}<label class="checkline terms">{{ field }}<span>{{ field.label }}</span></label>{% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}{% else %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label><div class="input-wrap">{% if field.name == "username" %}<span class="input-icon">@</span>{% elif field.name == "email" %}<span class="input-icon">✉</span>{% else %}<span class="input-icon">⌑</span>{% endif %}{{ field }}{% if "password" in field.name %}<button class="reveal" type="button" data-toggle-password="{{ field.id_for_label }}" aria-label="Afficher le mot de passe">◉</button>{% endif %}</div>{% if field.name == "password1" %}<div class="password-meter"><span></span></div><small class="field-hint">10 caractères minimum. Choisissez un mot de passe difficile à deviner.</small>{% endif %}{% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}{% if field.name == "username" %}<small class="field-hint username-status" aria-live="polite"></small>{% endif %}</div>{% endif %}{% endfor %}{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}<button class="button button-primary" type="submit">S’inscrire <span aria-hidden="true">→</span></button></form><p class="switch-auth">Déjà un compte ? <a href="{% url 'accounts:login' %}">Se connecter</a></p><p class="legal-note">Votre compte est activé immédiatement, sans validation par e-mail. En vous inscrivant, vous acceptez nos conditions d’utilisation et notre politique de confidentialité.</p></section>{% endblock %}
+{% extends "accounts/base.html" %}{% block topbar %}{% endblock %}{% block footer %}{% endblock %}
+{% block title %}Créer un compte · Vociala{% endblock %}
+{% block content %}
+<section class="auth-card auth-mock auth-wide">
+  {% include "accounts/_auth_brand.html" %}
+  <h1>Créer un compte</h1>
+  <form method="post" class="form-stack" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% for field in form %}
+      {% if field.name == "accept_terms" %}
+        <label class="checkline terms">{{ field }}<span>{{ field.label }}</span></label>
+        {% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}
+      {% else %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          <div class="input-wrap">{{ field }}</div>
+          {% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}
+          {% if field.name == "username" %}<small class="field-hint username-status" aria-live="polite"></small>{% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <button class="button button-primary" type="submit">S’inscrire</button>
+  </form>
+  <p class="switch-auth">Déjà un compte ? <a href="{% url 'accounts:login' %}">Se connecter</a></p>
+</section>
+{% endblock %}

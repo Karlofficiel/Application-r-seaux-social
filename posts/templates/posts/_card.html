@@ -1,1 +1,50 @@
-{% load social_text %}<article class="post-card"><header class="post-head"><a class="avatar-small" href="{% url 'profiles:detail' post.author.username %}">{% if post.author.avatar %}<img src="{{ post.author.avatar.url }}" alt="">{% else %}{{ post.author.username|first|upper }}{% endif %}</a><div class="post-author"><a href="{% url 'profiles:detail' post.author.username %}"><strong>{{ post.author.first_name|default:post.author.username }}</strong>{% if post.author.is_verified %}<span class="verified">✓</span>{% endif %}</a><small>@{{ post.author.username }} · {{ post.created_at|timesince }}</small>{% if post.location %}<small>⌖ {{ post.location }}</small>{% endif %}</div><details class="post-menu"><summary aria-label="Options">⋮</summary><div class="menu-pop">{% if request.user.is_authenticated %}<form method="post" action="{% url 'posts:report' post.pk %}">{% csrf_token %}<input type="hidden" name="reason" value="Contenu inapproprié"><button>Signaler</button></form>{% else %}<a href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}">Signaler</a>{% endif %}{% if post.author_id == request.user.pk %}<a href="{% url 'posts:edit' post.pk %}">Modifier</a><form method="post" action="{% url 'posts:pin' post.pk %}">{% csrf_token %}<button>{% if post.is_pinned %}Désépingler{% else %}Épingler sur mon profil{% endif %}</button></form><form method="post" action="{% url 'posts:delete' post.pk %}">{% csrf_token %}<button>Supprimer</button></form>{% endif %}</div></details></header>{% if post.text %}<p class="post-text">{{ post.text|social_text|linebreaksbr }}</p>{% endif %}{% if post.hashtags.all %}<p class="tag-line">{% for tag in post.hashtags.all %}<a href="{% url 'search:advanced' %}?q=%23{{ tag.name }}">#{{ tag.name }}</a> {% endfor %}</p>{% endif %}{% if post.media.all %}<div class="post-media-grid count-{{ post.media.count }}">{% for media in post.media.all %}<img src="{{ media.image.url }}" alt="{{ media.alt_text }}">{% endfor %}</div>{% endif %}<div class="post-stats"><span>💙 {{ post.likes.count }}</span><a href="{% url 'posts:detail' post.pk %}">{{ post.comments.count }} commentaires</a><span>{{ post.shares_count }} partages</span></div><div class="post-actions">{% if request.user.is_authenticated %}<form method="post" action="{% url 'posts:like' post.pk %}">{% csrf_token %}<button class="text-action {% if request.user in post.likes.all %}liked{% endif %}">♥ J’aime</button></form>{% else %}<a class="text-action" href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}">♥ J’aime</a>{% endif %}<a class="text-action" href="{% url 'posts:detail' post.pk %}">◯ Commenter</a>{% if request.user.is_authenticated %}<form method="post" action="{% url 'posts:save' post.pk %}">{% csrf_token %}<button class="text-action">▣ {% if request.user in post.saved_by.all %}Enregistré{% else %}Enregistrer{% endif %}</button></form><form method="post" action="{% url 'posts:share' post.pk %}">{% csrf_token %}<button class="text-action">↗ Partager</button></form>{% else %}<a class="text-action" href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}">▣ Enregistrer</a><a class="text-action" href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}">↗ Partager</a>{% endif %}</div></article>
+{% load social_text %}
+<article class="post-card pc">
+  <header class="pc-head">
+    <a class="pc-avatar" href="{% url 'profiles:detail' post.author.username %}">{% if post.author.avatar %}<img src="{{ post.author.avatar.url }}" alt="">{% else %}{{ post.author.username|first|upper }}{% endif %}</a>
+    <div class="pc-who">
+      <a class="pc-name" href="{% url 'profiles:detail' post.author.username %}">{{ post.author.first_name|default:post.author.username }}{% if post.author.is_verified %} <span class="pc-verified" aria-label="Compte vérifié">✓</span>{% endif %}</a>
+      <div class="pc-meta">Il y a {{ post.created_at|timesince }}{% if post.location %} · {{ post.location }}{% endif %}</div>
+    </div>
+    <details class="post-menu">
+      <summary aria-label="Options">⋮</summary>
+      <div class="menu-pop">
+        {% if request.user.is_authenticated %}
+        <form method="post" action="{% url 'posts:save' post.pk %}">{% csrf_token %}<button>{% if request.user in post.saved_by.all %}Retirer des enregistrements{% else %}Enregistrer{% endif %}</button></form>
+        <form method="post" action="{% url 'posts:report' post.pk %}">{% csrf_token %}<input type="hidden" name="reason" value="Contenu inapproprié"><button>Signaler</button></form>
+        {% else %}
+        <a href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}">Signaler</a>
+        {% endif %}
+        {% if post.author_id == request.user.pk %}
+        <a href="{% url 'posts:edit' post.pk %}">Modifier</a>
+        <form method="post" action="{% url 'posts:pin' post.pk %}">{% csrf_token %}<button>{% if post.is_pinned %}Désépingler{% else %}Épingler sur mon profil{% endif %}</button></form>
+        <form method="post" action="{% url 'posts:delete' post.pk %}">{% csrf_token %}<button>Supprimer</button></form>
+        {% endif %}
+      </div>
+    </details>
+  </header>
+
+  {% if post.text %}<p class="pc-text">{{ post.text|social_text|linebreaksbr }}</p>{% endif %}
+  {% if post.hashtags.all %}<p class="tag-line">{% for tag in post.hashtags.all %}<a href="{% url 'search:advanced' %}?q=%23{{ tag.name }}">#{{ tag.name }}</a> {% endfor %}</p>{% endif %}
+  {% if post.media.all %}<div class="post-media-grid count-{{ post.media.count }}">{% for media in post.media.all %}<img src="{{ media.image.url }}" alt="{{ media.alt_text }}">{% endfor %}</div>{% endif %}
+
+  <div class="pc-stats">
+    <span>👍❤️ {{ post.likes.count }}</span>
+    <span><a href="{% url 'posts:detail' post.pk %}">{{ post.comments.count }} commentaires</a> · {{ post.shares_count }} partages</span>
+  </div>
+
+  <div class="pc-actions">
+    {% if request.user.is_authenticated %}
+    <form method="post" action="{% url 'posts:like' post.pk %}">{% csrf_token %}<button class="pc-btn pc-like{% if request.user in post.likes.all %} liked{% endif %}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="{% if request.user in post.likes.all %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 10h4v11H2zM8 10l4-8c2 0 3 1 3 3l-1 4h6c1.5 0 2.5 1.5 2 3l-2 7c-.3 1-1 2-3 2H8z"/></svg>J’aime</button></form>
+    {% else %}
+    <a class="pc-btn pc-like" href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 10h4v11H2zM8 10l4-8c2 0 3 1 3 3l-1 4h6c1.5 0 2.5 1.5 2 3l-2 7c-.3 1-1 2-3 2H8z"/></svg>J’aime</a>
+    {% endif %}
+    <a class="pc-btn" href="{% url 'posts:detail' post.pk %}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v13H9l-5 4v-4H3z"/></svg>Commenter</a>
+    {% if request.user.is_authenticated %}
+    <form method="post" action="{% url 'posts:share' post.pk %}">{% csrf_token %}<button class="pc-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 4l8 7-8 7v-4c-5 0-8 2-10 5 0-6 3-10 10-11z"/></svg>Partager</button></form>
+    {% else %}
+    <a class="pc-btn" href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 4l8 7-8 7v-4c-5 0-8 2-10 5 0-6 3-10 10-11z"/></svg>Partager</a>
+    {% endif %}
+  </div>
+</article>

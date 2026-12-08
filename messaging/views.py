@@ -19,9 +19,12 @@ def conversation_available_to(user, conversation):
     others=conversation.memberships.exclude(user=user).values_list("user_id",flat=True)
     return not Block.objects.filter(Q(source=user,target_id__in=others)|Q(target=user,source_id__in=others)).exists()
 
+def user_conversations(user):
+    return Conversation.objects.filter(memberships__user=user).prefetch_related("participants","messages").order_by("-updated_at")
+
 @login_required
 def inbox(request):
-    conversations=Conversation.objects.filter(memberships__user=request.user).prefetch_related("participants","messages").order_by("-updated_at")
+    conversations=user_conversations(request.user)
     return render(request,"messaging/inbox.html",{"conversations":conversations})
 
 @login_required
@@ -40,7 +43,7 @@ def conversation(request,conversation_id):
     rows=list(convo.messages.select_related("sender").prefetch_related("read_by").order_by("-created_at")[:100]);rows.reverse()
     for message in rows:
         if message.sender_id!=request.user.pk:message.read_by.add(request.user)
-    return render(request,"messaging/conversation.html",{"conversation":convo,"messages_list":rows,"other":convo.participants.exclude(pk=request.user.pk).first()})
+    return render(request,"messaging/conversation.html",{"conversation":convo,"messages_list":rows,"conversations":user_conversations(request.user),"other":convo.participants.exclude(pk=request.user.pk).first()})
 
 @login_required
 @require_POST

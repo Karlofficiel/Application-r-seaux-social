@@ -1,1 +1,73 @@
-{% extends "accounts/base.html" %}{% block title %}@{{ profile.username }} · Vociala{% endblock %}{% block content %}<section class="content-page profile-page"><div class="profile-cover"></div><section class="profile-head"><div class="profile-avatar">{% if profile.avatar %}<img src="{{ profile.avatar.url }}" alt="Photo de {{ profile.username }}">{% else %}{{ profile.username|first|upper }}{% endif %}</div><div class="profile-info"><h1>{{ profile.first_name|default:profile.username }} {% if profile.is_verified %}<span class="verified">✓</span>{% endif %}</h1><div class="muted">@{{ profile.username }}</div>{% if profile.bio %}<p>{{ profile.bio }}</p>{% endif %}<div class="profile-actions">{% if profile == request.user %}<a class="button button-secondary" href="{% url 'profiles:edit' %}">Modifier le profil</a>{% elif request.user.is_authenticated %}<form method="post" action="{% url 'social:follow' profile.username %}">{% csrf_token %}<button class="button button-primary">{% if is_following %}Abonné ✓{% elif is_requested %}Demande envoyée{% else %}Suivre{% endif %}</button></form><a class="button button-secondary" href="{% url 'messaging:with_user' profile.username %}">Message</a><details class="profile-menu"><summary>•••</summary><div><form method="post" action="{% url 'social:relation' profile.username 'close' %}">{% csrf_token %}<button>{% if is_close_friend %}Retirer des amis proches{% else %}Ajouter aux amis proches{% endif %}</button></form><form method="post" action="{% url 'social:relation' profile.username 'mute' %}">{% csrf_token %}<button>Sourdine / réactiver</button></form><form method="post" action="{% url 'social:relation' profile.username 'block' %}">{% csrf_token %}<button>Bloquer / débloquer</button></form><form method="post" action="{% url 'profiles:report' profile.username %}">{% csrf_token %}<input type="hidden" name="reason" value="Utilisateur signalé"><button>Signaler ce profil</button></form></div></details>{% else %}<a class="button button-primary" href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}">Suivre</a><a class="button button-secondary" href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}">S’inscrire pour envoyer un message</a>{% endif %}</div></div></section><section class="profile-stats"><a href="{% url 'profiles:connections' profile.username 'followers' %}"><strong>{{ followers_count }}</strong><span>Abonnés</span></a><a href="{% url 'profiles:connections' profile.username 'following' %}"><strong>{{ following_count }}</strong><span>Abonnements</span></a><div><strong>{{ posts.count }}</strong><span>Publications</span></div></section>{% if private %}<div class="empty-state compact"><h2>Compte privé</h2><p>Suivez ce compte pour voir ses publications.</p></div>{% else %}<nav class="profile-tabs"><a class="{% if tab != 'tagged' %}active{% endif %}" href="?tab=posts">▦ Publications</a><a class="{% if tab == 'tagged' %}active{% endif %}" href="?tab=tagged">♧ Identifications</a></nav><div class="profile-grid">{% for post in posts %}{% for media in post.media.all %}<a href="{% url 'posts:detail' post.pk %}"><img src="{{ media.image.url }}" alt="{{ media.alt_text }}"></a>{% empty %}<a class="text-tile" href="{% url 'posts:detail' post.pk %}">{{ post.text|truncatechars:120 }}</a>{% endfor %}{% empty %}<div class="empty-state compact"><h2>Aucune publication</h2><p>Les publications de {{ profile.username }} apparaîtront ici.</p></div>{% endfor %}</div>{% endif %}</section>{% endblock %}
+{% extends "accounts/base.html" %}
+{% block title %}@{{ profile.username }} · Vociala{% endblock %}
+{% block content %}
+<section class="pf-card">
+  <div class="pf-bar">
+    <a href="/" aria-label="Retour">‹</a>
+    <h1>Profil</h1>
+    <details class="profile-menu pf-menu">
+      <summary aria-label="Options">•••</summary>
+      <div>
+        {% if profile == request.user %}
+        <a href="{% url 'profiles:edit' %}">Modifier le profil</a>
+        <a href="{% url 'profiles:requests' %}">Demandes d’abonnement</a>
+        <a href="{% url 'profiles:saved' %}">Publications enregistrées</a>
+        <a href="{% url 'profiles:password' %}">Sécurité et mot de passe</a>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>Se déconnecter</button></form>
+        {% elif request.user.is_authenticated %}
+        <form method="post" action="{% url 'social:relation' profile.username 'close' %}">{% csrf_token %}<button>{% if is_close_friend %}Retirer des amis proches{% else %}Ajouter aux amis proches{% endif %}</button></form>
+        <form method="post" action="{% url 'social:relation' profile.username 'mute' %}">{% csrf_token %}<button>Sourdine / réactiver</button></form>
+        <form method="post" action="{% url 'social:relation' profile.username 'block' %}">{% csrf_token %}<button>Bloquer / débloquer</button></form>
+        <form method="post" action="{% url 'profiles:report' profile.username %}">{% csrf_token %}<input type="hidden" name="reason" value="Utilisateur signalé"><button>Signaler ce profil</button></form>
+        {% else %}
+        <a href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}">Créer un compte</a>
+        {% endif %}
+      </div>
+    </details>
+  </div>
+
+  <div class="pf-head">
+    <div class="pf-avatar">{% if profile.avatar %}<img src="{{ profile.avatar.url }}" alt="Photo de profil de {{ profile.username }}">{% else %}{{ profile.username|first|upper }}{% endif %}</div>
+    <div class="pf-info">
+      <div class="pf-name">{{ profile.first_name|default:profile.username }}{% if profile.is_verified %} <span class="pc-verified" aria-label="Compte vérifié">✓</span>{% endif %}</div>
+      <div class="pf-handle">@{{ profile.username }}</div>
+      {% if profile.bio %}<p class="pf-bio">{{ profile.bio }}</p>{% endif %}
+      <div class="pf-actions">
+        {% if profile == request.user %}
+        <a class="pf-follow" href="{% url 'profiles:edit' %}">Modifier le profil</a>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="pf-logout">Se déconnecter</button></form>
+        {% elif request.user.is_authenticated %}
+        <form method="post" action="{% url 'social:follow' profile.username %}">{% csrf_token %}<button class="pf-follow">{% if is_following %}✓ Abonné{% elif is_requested %}Demande envoyée{% else %}Suivre{% endif %}</button></form>
+        <a class="pf-msg" href="{% url 'messaging:with_user' profile.username %}">Message</a>
+        {% else %}
+        <a class="pf-follow" href="{% url 'accounts:signup' %}?next={{ request.get_full_path|urlencode }}">Suivre</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="pf-stats">
+    <div><strong>{{ posts.count }}</strong>Publications</div>
+    <a href="{% url 'profiles:connections' profile.username 'followers' %}"><strong>{{ followers_count }}</strong>Abonnés</a>
+    <a href="{% url 'profiles:connections' profile.username 'following' %}"><strong>{{ following_count }}</strong>Abonnements</a>
+  </div>
+
+  {% if private %}
+  <div class="empty-state compact"><h2>Compte privé</h2><p>Suivez ce compte pour voir ses publications.</p></div>
+  {% else %}
+  <nav class="pf-tabs" aria-label="Contenu du profil">
+    <a class="{% if tab != 'tagged' %}active{% endif %}" href="?tab=posts" aria-label="Grille des publications">▦</a>
+    <a class="{% if tab == 'tagged' %}active{% endif %}" href="?tab=tagged" aria-label="Publications identifiées">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M6 21c0-4 3-6 6-6s6 2 6 6"/></svg>
+    </a>
+  </nav>
+  <div class="pf-grid">
+    {% for post in posts %}
+      {% for media in post.media.all|slice:":1" %}<a href="{% url 'posts:detail' post.pk %}"><img src="{{ media.image.url }}" alt="{{ media.alt_text }}"></a>{% empty %}<a class="text-tile" href="{% url 'posts:detail' post.pk %}">{{ post.text|truncatechars:120 }}</a>{% endfor %}
+    {% empty %}
+    <div class="empty-state compact pf-empty"><h2>Aucune publication</h2><p>Les publications de {{ profile.username }} apparaîtront ici.</p></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

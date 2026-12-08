@@ -1,1 +1,50 @@
-{% extends "accounts/base.html" %}{% block title %}Modifier mon profil · Vociala{% endblock %}{% block content %}<section class="content-page narrow"><a class="back-link" href="{% url 'profiles:detail' request.user.username %}">← Retour au profil</a><div class="page-title"><span class="eyebrow">VOTRE ESPACE</span><h1>Modifier mon profil</h1><p>Présentez-vous à votre communauté.</p></div><form method="post" enctype="multipart/form-data" class="form-card">{% csrf_token %}<div class="field"><label>Photo de profil</label>{% if request.user.avatar %}<img class="edit-avatar" src="{{ request.user.avatar.url }}" alt="Photo actuelle">{% endif %}<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></div><div class="field"><label for="id_display_name">Nom</label><input id="id_display_name" name="display_name" value="{{ request.user.first_name }}" maxlength="150"></div><div class="field"><label for="id_username">Nom d’utilisateur</label><div class="input-wrap"><span class="input-icon">@</span><input id="id_username" name="username" value="{{ request.user.username }}" required minlength="3"></div><small class="field-hint username-status" aria-live="polite"></small></div><div class="field"><label for="id_bio">Bio</label><textarea id="id_bio" name="bio" maxlength="180" rows="3">{{ request.user.bio }}</textarea></div><div class="field"><label>E-mail privé</label><input value="{{ request.user.email }}" disabled><small class="field-hint">L’adresse e-mail ne s’affiche jamais sur votre profil.</small></div><label class="checkline privacy-check"><input type="checkbox" name="is_private" {% if request.user.is_private %}checked{% endif %}><span>Compte privé : approuver les demandes d’abonnement</span></label><div class="form-foot"><a class="button button-secondary" href="{% url 'profiles:detail' request.user.username %}">Annuler</a><button class="button button-primary">Enregistrer</button></div></form><div class="secondary-actions"><a href="{% url 'profiles:password' %}">Modifier mon mot de passe →</a><a class="danger-link" href="{% url 'profiles:delete' %}">Supprimer mon compte</a></div></section>{% endblock %}
+{% extends "accounts/base.html" %}
+{% block title %}Modifier mon profil · Vociala{% endblock %}
+{% block content %}
+<section class="np-card pe-card">
+  <div class="np-bar">
+    <a href="{% url 'profiles:detail' request.user.username %}" aria-label="Retour">‹</a>
+    <h1>Modifier mon profil</h1>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="pe-grid">
+    {% csrf_token %}
+    <div class="pe-photo">
+      <div class="pe-avatar">
+        {% if request.user.avatar %}<img id="pe-img" src="{{ request.user.avatar.url }}" alt="Photo de profil actuelle">{% else %}<span id="pe-initial">{{ request.user.username|first|upper }}</span><img id="pe-img" alt="" hidden>{% endif %}
+        <label for="id_avatar" class="pe-camera" aria-label="Modifier la photo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+        </label>
+      </div>
+      <label for="id_avatar" class="pe-change">Changer la photo</label>
+      <input id="id_avatar" class="sr-only" type="file" name="avatar" accept="image/jpeg,image/png,image/webp">
+    </div>
+
+    <div class="pe-fields">
+      <label for="id_display_name">Nom</label>
+      <input id="id_display_name" name="display_name" value="{{ request.user.first_name }}" maxlength="150">
+
+      <label for="id_username">Nom d’utilisateur</label>
+      <input id="id_username" name="username" value="{{ request.user.username }}" required minlength="3">
+      <small class="field-hint username-status" aria-live="polite"></small>
+
+      <label for="id_bio">Bio</label>
+      <textarea id="id_bio" name="bio" maxlength="180" rows="3">{{ request.user.bio }}</textarea>
+
+      <label for="id_email">E-mail privé</label>
+      <input id="id_email" type="email" value="{{ request.user.email }}" disabled>
+      <small class="field-hint">L’adresse e-mail ne s’affiche jamais sur votre profil.</small>
+
+      <label class="checkline privacy-check"><input type="checkbox" name="is_private" {% if request.user.is_private %}checked{% endif %}><span>Compte privé : approuver les demandes d’abonnement</span></label>
+
+      <button class="pe-save" type="submit">Enregistrer</button>
+      <a class="pe-cancel" href="{% url 'profiles:detail' request.user.username %}">Annuler</a>
+
+      <div class="pe-links"><a href="{% url 'profiles:password' %}">Modifier mon mot de passe →</a><a class="danger-link" href="{% url 'profiles:delete' %}">Supprimer mon compte</a></div>
+    </div>
+  </form>
+</section>
+<script>
+document.getElementById('id_avatar')?.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=document.getElementById('pe-img');img.src=URL.createObjectURL(f);img.hidden=false;document.getElementById('pe-initial')?.remove()})
+</script>
+{% endblock %}
